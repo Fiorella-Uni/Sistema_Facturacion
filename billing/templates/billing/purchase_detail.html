@@ -1,0 +1,85 @@
+{% extends 'billing/base.html' %}
+{% block body_attrs %}data-section="purchases"{% endblock %}
+{% block title %}Compra #{{ purchase.id }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{% url 'billing:purchase_list' %}">Compras</a></li>
+      <li class="breadcrumb-item active">Compra #{{ purchase.id }}</li>
+    </ol>
+  </nav>
+  <a href="{% url 'billing:purchase_list' %}" class="btn btn-outline-secondary btn-sm">← Volver al listado</a>
+</div>
+
+<div class="card-dash p-0 overflow-hidden mb-4">
+  <div class="p-3 d-flex justify-content-between align-items-center" style="border-left:4px solid var(--accent);">
+    <div>
+      <h4 class="mb-0 fw-bold" style="color:var(--accent);">Compra #{{ purchase.id }}</h4>
+      <small class="text-muted">{{ purchase.purchase_date|date:"d/m/Y H:i" }}</small>
+    </div>
+    <div>
+      {% if purchase.is_active %}
+        <span class="badge bg-success fs-6 px-3 py-2">Activa</span>
+      {% else %}
+        <span class="badge bg-secondary fs-6 px-3 py-2">Inactiva</span>
+      {% endif %}
+    </div>
+  </div>
+  <div class="p-4">
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <div class="p-3 bg-light rounded-3">
+          <p class="text-muted fw-semibold mb-1 small text-uppercase">Proveedor</p>
+          <p class="mb-0 fs-5 fw-bold">{{ purchase.supplier.name }}</p>
+          <p class="mb-0 text-muted small">{{ purchase.supplier.contact_name|default:"" }}</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="p-3 bg-light rounded-3 text-end">
+          <p class="text-muted fw-semibold mb-1 small text-uppercase">Total</p>
+          <p class="mb-0 fs-3 fw-bold text-success">${{ purchase.total }}</p>
+        </div>
+      </div>
+    </div>
+
+    <h5 class="fw-bold mb-3">Detalle</h5>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead style="background:#1E293B;color:#fff;">
+          <tr>
+            <th>#</th>
+            <th>Producto</th>
+            <th class="text-center">Cantidad</th>
+            <th class="text-end">Costo Unit.</th>
+            <th class="text-end">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for detail in purchase.details.all %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ detail.product.name }}</td>
+            <td class="text-center">{{ detail.quantity }}</td>
+            <td class="text-end">${{ detail.unit_cost }}</td>
+            <td class="text-end fw-bold">${{ detail.subtotal }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center py-4 text-muted">Sin detalle en esta compra.</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot class="table-light fw-bold">
+          <tr>
+            <td colspan="4" class="text-end">Subtotal</td>
+            <td class="text-end">${{ purchase.subtotal }}</td>
+          </tr>
+          <tr class="table-success">
+            <td colspan="4" class="text-end fs-5">Total</td>
+            <td class="text-end fs-5 fw-bold">${{ purchase.total }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

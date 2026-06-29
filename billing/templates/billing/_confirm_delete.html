@@ -1,0 +1,25 @@
+{% extends 'billing/base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card-dash p-0 overflow-hidden border-danger">
+      <div class="p-3 text-white d-flex align-items-center gap-2" style="background:linear-gradient(135deg,#dc3545,#e11d48);">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <h4 class="mb-0">{% block delete_title %}Eliminar{% endblock %}</h4>
+      </div>
+      <div class="p-4 text-center">
+        <div class="mb-3 text-danger" style="font-size:3rem;"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        <p class="fs-5 fw-semibold">¿Eliminar <strong>{{ object }}</strong>?</p>
+        <p class="text-muted small">Esta acci&oacute;n no se puede deshacer.</p>
+        <form method="post">
+          {% csrf_token %}
+          <div class="d-flex gap-2 justify-content-center">
+            <a href="{% block cancel_url %}#{% endblock %}" class="btn btn-outline-secondary px-4">Cancelar</a>
+            <button type="submit" class="btn btn-danger px-4"><i class="bi bi-trash"></i> S&iacute;, Eliminar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

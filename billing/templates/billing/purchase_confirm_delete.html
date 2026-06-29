@@ -1,0 +1,5 @@
+{% extends 'billing/_confirm_delete.html' %}
+{% block body_attrs %}data-section="purchases"{% endblock %}
+{% block title %}Eliminar Compra{% endblock %}
+{% block delete_title %}Eliminar Compra{% endblock %}
+{% block cancel_url %}{% url 'billing:purchase_list' %}{% endblock %}

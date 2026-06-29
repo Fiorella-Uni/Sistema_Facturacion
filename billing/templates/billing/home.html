@@ -1,0 +1,260 @@
+{% extends 'billing/base.html' %}
+{% block content %}
+
+<!-- ══ Encabezado ════════════════════════════════════════════ -->
+<div class="mb-4" style="animation: fadeIn .4s ease-out;">
+  <h2 class="fw-bold mb-1" style="color:var(--text-primary);">Panel de Control de {{ request.user.username }}</h2>
+  <p class="text-muted mb-0" style="font-size:.92rem;">Resumen del sistema y facturaci&oacute;n, {% now "l, d \d\e F \d\e Y" %}.</p>
+</div>
+
+<!-- ══ KPIs con contador animado ════════════════════════════ -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6" style="animation: fadeIn .4s ease-out .1s both;">
+    <div class="card-dash p-3 h-100" style="transition: transform .2s, box-shadow .2s; cursor: default;" onmouseenter="this.style.transform='translateY(-3px)'" onmouseleave="this.style.transform='translateY(0)'">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:40px;height:40px;background:#e8f4f8;color:var(--accent);font-size:1.2rem;">
+          <i class="bi bi-tag-fill"></i>
+        </div>
+        <span class="fs-3 fw-bold kpi-number" style="color:var(--text-primary);" data-target="{{ total_brands }}">0</span>
+      </div>
+      <p class="text-muted small mb-0 fw-semibold">Marcas</p>
+      <hr class="my-2" style="border-color:var(--border-light);">
+      <a href="{% url 'billing:brand_list' %}" class="text-decoration-none small fw-semibold" style="color:var(--accent);">Ver todas &rarr;</a>
+    </div>
+  </div>
+  <div class="col-md-3 col-6" style="animation: fadeIn .4s ease-out .2s both;">
+    <div class="card-dash p-3 h-100" style="transition: transform .2s, box-shadow .2s; cursor: default;" onmouseenter="this.style.transform='translateY(-3px)'" onmouseleave="this.style.transform='translateY(0)'">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:40px;height:40px;background:#e8f4f8;color:var(--accent);font-size:1.2rem;">
+          <i class="bi bi-box-seam-fill"></i>
+        </div>
+        <span class="fs-3 fw-bold kpi-number" style="color:var(--text-primary);" data-target="{{ total_products }}">0</span>
+      </div>
+      <p class="text-muted small mb-0 fw-semibold">Productos</p>
+      <hr class="my-2" style="border-color:var(--border-light);">
+      <a href="{% url 'billing:product_list' %}" class="text-decoration-none small fw-semibold" style="color:var(--accent);">Ver todos &rarr;</a>
+    </div>
+  </div>
+  <div class="col-md-3 col-6" style="animation: fadeIn .4s ease-out .3s both;">
+    <div class="card-dash p-3 h-100" style="transition: transform .2s, box-shadow .2s; cursor: default;" onmouseenter="this.style.transform='translateY(-3px)'" onmouseleave="this.style.transform='translateY(0)'">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:40px;height:40px;background:#e8f4f8;color:var(--accent);font-size:1.2rem;">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <span class="fs-3 fw-bold kpi-number" style="color:var(--text-primary);" data-target="{{ total_customers }}">0</span>
+      </div>
+      <p class="text-muted small mb-0 fw-semibold">Clientes</p>
+      <hr class="my-2" style="border-color:var(--border-light);">
+      <a href="{% url 'billing:customer_list' %}" class="text-decoration-none small fw-semibold" style="color:var(--accent);">Ver todos &rarr;</a>
+    </div>
+  </div>
+  <div class="col-md-3 col-6" style="animation: fadeIn .4s ease-out .4s both;">
+    <div class="card-dash p-3 h-100" style="transition: transform .2s, box-shadow .2s; cursor: default;" onmouseenter="this.style.transform='translateY(-3px)'" onmouseleave="this.style.transform='translateY(0)'">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:40px;height:40px;background:#e8f4f8;color:var(--accent);font-size:1.2rem;">
+          <i class="bi bi-receipt-cutoff"></i>
+        </div>
+        <span class="fs-3 fw-bold kpi-number" style="color:var(--text-primary);" data-target="{{ total_invoices }}">0</span>
+      </div>
+      <p class="text-muted small mb-0 fw-semibold">Facturas</p>
+      <hr class="my-2" style="border-color:var(--border-light);">
+      <a href="{% url 'billing:invoice_list' %}" class="text-decoration-none small fw-semibold" style="color:var(--accent);">Ver todas &rarr;</a>
+    </div>
+  </div>
+  <div class="col-md-3 col-6" style="animation: fadeIn .4s ease-out .5s both;">
+    <div class="card-dash p-3 h-100" style="transition: transform .2s, box-shadow .2s; cursor: default;" onmouseenter="this.style.transform='translateY(-3px)'" onmouseleave="this.style.transform='translateY(0)'">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:40px;height:40px;background:#e8f4f8;color:var(--accent);font-size:1.2rem;">
+          <i class="bi bi-cart-plus"></i>
+        </div>
+        <span class="fs-3 fw-bold kpi-number" style="color:var(--text-primary);" data-target="{{ total_purchases }}">0</span>
+      </div>
+      <p class="text-muted small mb-0 fw-semibold">Compras</p>
+      <hr class="my-2" style="border-color:var(--border-light);">
+      <a href="{% url 'billing:purchase_list' %}" class="text-decoration-none small fw-semibold" style="color:var(--accent);">Ver todas &rarr;</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══ Dos columnas: Facturas Recientes + Alertas ══════════ -->
+<div class="row g-4">
+  <!-- Columna Izquierda: Facturas Recientes -->
+  <div class="col-lg-7">
+    <div class="card-dash">
+      <div class="d-flex justify-content-between align-items-center p-3 pb-0">
+        <h5 class="fw-bold mb-0" style="color:var(--text-primary);">Facturas Recientes</h5>
+        <a href="{% url 'billing:invoice_list' %}" class="btn btn-sm px-3 text-white fw-semibold" style="background:var(--accent);border:none;">Ver todas</a>
+      </div>
+      <div class="p-0">
+        {% if recent_invoices %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0" style="font-size:.88rem;">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">ID</th>
+                <th>Cliente</th>
+                <th>Fecha</th>
+                <th class="text-end">Total</th>
+                <th class="text-center pe-3">Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for inv in recent_invoices %}
+              <tr>
+                <td class="ps-3 fw-semibold">#{{ inv.id }}</td>
+                <td>{{ inv.customer }}</td>
+                <td>{{ inv.invoice_date|date:"d/m/Y" }}</td>
+                <td class="text-end fw-bold" style="color:var(--accent);">${{ inv.total }}</td>
+                <td class="text-center pe-3">
+                  {% if inv.is_active %}
+                  <span class="badge bg-success" style="font-size:.78rem;">Activa</span>
+                  {% else %}
+                  <span class="badge bg-secondary" style="font-size:.78rem;">Anulada</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">No hay facturas recientes.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Columna Derecha: Alertas de Inventario -->
+  <div class="col-lg-5">
+    <div class="card-dash p-3 h-100">
+      <h5 class="fw-bold mb-3" style="color:var(--text-primary);">Alertas de Inventario</h5>
+
+      <div class="d-flex align-items-center gap-4 mb-3">
+        <div class="position-relative" style="width:110px;height:110px;flex-shrink:0;">
+          <canvas id="inventoryDonut" width="110" height="110" style="width:110px;height:110px;"></canvas>
+          <div class="position-absolute top-50 start-50 translate-middle fw-bold fs-5" style="color:var(--text-primary);">
+            <span id="donutLabel">0%</span>
+          </div>
+        </div>
+
+        <div>
+          <p class="fw-semibold mb-2" style="font-size:.85rem;color:#1e293b;">Estado del Inventario</p>
+          <div class="d-flex align-items-center gap-3 small">
+            <span><span class="d-inline-block rounded-circle me-1" style="width:10px;height:10px;background:var(--accent);"></span> En Stock</span>
+            <span><span class="d-inline-block rounded-circle me-1" style="width:10px;height:10px;background:#f59e0b;"></span> Bajo Stock</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-start gap-2 p-3 rounded-3 mb-3" style="background:#f0f9ff;border:1px solid #bae6fd;">
+        <i class="bi bi-check-circle-fill mt-1" style="color:var(--accent);"></i>
+        <div>
+          <p class="fw-semibold mb-0" style="font-size:.85rem;color:#1e293b;">Inventario Saludable</p>
+          <p class="text-muted small mb-0">La mayoría de productos tienen stock suficiente.</p>
+        </div>
+      </div>
+
+      {% if low_stock %}
+      <div class="p-3 rounded-3" style="background:#fffbeb;border:1px solid #fde68a;">
+        <p class="fw-semibold mb-2" style="font-size:.85rem;color:#1e293b;">⚠️ Productos con stock bajo</p>
+        {% for product in low_stock|slice:":3" %}
+        <div class="d-flex justify-content-between align-items-center small mb-1">
+          <span>{{ product.name|truncatechars:20 }}</span>
+          <span class="fw-bold text-danger">Alerta: &lt;{{ product.stock }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Animated Counter ─────────────────────────────────────────
+function animateCounter(el) {
+  var target = parseInt(el.dataset.target, 10) || 0;
+  var current = 0;
+  var step = Math.max(1, Math.ceil(target / 30));
+  var timer = setInterval(function() {
+    current += step;
+    if (current >= target) { current = target; clearInterval(timer); }
+    el.textContent = current;
+  }, 40);
+}
+
+// ── Animated Donut Chart ─────────────────────────────────────
+function drawDonut(canvas, pct, lowPct, callback) {
+  if (!canvas) { if (callback) callback(); return; }
+  var ctx = canvas.getContext('2d');
+  var cx = 55, cy = 55, r = 44, lineW = 14;
+  var accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2C6975';
+  var startAngle = -Math.PI / 2;
+  var okAngle = pct / 100 * 2 * Math.PI;
+  var lowAngle = lowPct / 100 * 2 * Math.PI;
+  var totalAngle = okAngle + lowAngle;
+  var duration = 600, startTime = null;
+
+  function frame(time) {
+    if (!startTime) startTime = time;
+    var elapsed = time - startTime;
+    var progress = Math.min(elapsed / duration, 1);
+    var eased = 1 - Math.pow(1 - progress, 3);
+
+    ctx.clearRect(0, 0, 110, 110);
+    // Fondo
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = lineW;
+    ctx.stroke();
+
+    var currentTotal = totalAngle * eased;
+    // Segmento verde
+    var okSegment = Math.min(currentTotal, okAngle);
+    if (okSegment > 0) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, startAngle, startAngle + okSegment);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = lineW;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+    // Segmento naranja
+    if (lowAngle > 0 && currentTotal > okAngle) {
+      var lowSegment = Math.min(currentTotal - okAngle, lowAngle);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, startAngle + okAngle, startAngle + okAngle + lowSegment);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = lineW;
+      ctx.lineCap = 'butt';
+      ctx.stroke();
+    }
+    if (progress < 1) requestAnimationFrame(frame);
+    else if (callback) callback();
+  }
+  requestAnimationFrame(frame);
+}
+
+// ── Init ─────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+  // Counters
+  document.querySelectorAll('.kpi-number').forEach(function(el) {
+    animateCounter(el);
+  });
+
+  // Donut chart
+  var canvas = document.getElementById('inventoryDonut');
+  if (canvas) {
+    var total = {{ total_products|default:0 }};
+    var low   = {{ low_stock|length }};
+    var healthy = Math.max(0, total - low);
+    var pct = total > 0 ? Math.round(healthy / total * 100) : 0;
+    var lowPct = total > 0 ? Math.round(low / total * 100) : 0;
+
+    drawDonut(canvas, pct, lowPct, function() {
+      document.getElementById('donutLabel').textContent = pct + '%';
+    });
+  }
+});
+</script>
+{% endblock %}

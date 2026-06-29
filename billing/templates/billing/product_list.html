@@ -1,0 +1,203 @@
+{% extends 'billing/base.html' %}
+{% block body_attrs %}data-section="products"{% endblock %}
+{% block title %}Productos{% endblock %}
+
+{% block content %}
+<style>
+  .img-thumb  { width:48px;height:48px;object-fit:cover;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.2); }
+  .img-placeholder {
+    width:48px;height:48px;border-radius:6px;background:#f0f2f5;
+    display:flex;align-items:center;justify-content:center;
+    border:1px dashed #ccc;
+  }
+  .img-placeholder svg { opacity:.35; }
+  .table th, .table td { vertical-align:middle; }
+</style>
+
+<div class="card-dash overflow-hidden mb-3">
+  <div class="p-3 d-flex justify-content-between align-items-center flex-wrap gap-2" style="border-left:4px solid var(--accent);">
+    <div class="d-flex align-items-center gap-3">
+      <h4 class="mb-0" style="color:var(--accent);">Productos</h4>
+      <small class="text-muted">{{ items|length }} registro(s)</small>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      {% include 'billing/_export_buttons.html' %}
+      <a href="{% url 'billing:product_create' %}" class="btn btn-teal">+ Nuevo</a>
+    </div>
+  </div>
+
+  <!-- ── Toggle de filtros ─────────────────────────────────── -->
+  <div class="p-2 px-3 d-flex align-items-center gap-2" style="background:var(--table-stripe);border-bottom:1px solid var(--border-light);">
+    <button class="btn btn-sm btn-teal-outline" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="true">
+      <i class="bi bi-funnel"></i> Filtros
+    </button>
+    {% if request.GET %}
+    <a href="{% url 'billing:product_list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x-lg"></i> Limpiar</a>
+    {% endif %}
+  </div>
+
+  <!-- ── Cuerpo de filtros colapsable ──────────────────────── -->
+  <div class="collapse show" id="filterCollapse">
+    <form method="get" class="p-3" style="background:var(--table-stripe);border-bottom:1px solid var(--border-light);" id="filter-form">
+      <div class="row g-2">
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold mb-1">Nombre</label>
+          {{ filter_form.name }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold mb-1">Marca</label>
+          {{ filter_form.brand }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold mb-1">Grupo</label>
+          {{ filter_form.group }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold mb-1">Proveedor</label>
+          {{ filter_form.supplier }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold mb-1">Estado</label>
+          {{ filter_form.is_active }}
+        </div>
+        <div class="col-md-4 d-flex align-items-end gap-2">
+          <button type="submit" class="btn btn-teal btn-sm w-50"><i class="bi bi-search"></i> Buscar</button>
+          <a href="{% url 'billing:product_list' %}" class="btn btn-outline-secondary btn-sm w-50"><i class="bi bi-x-lg"></i> Limpiar</a>
+        </div>
+      </div>
+
+      <!-- ── Filtros avanzados ─────────────────────────────── -->
+      <div class="mt-2">
+        <button class="btn btn-sm btn-link text-decoration-none p-0" type="button" data-bs-toggle="collapse" data-bs-target="#advancedFilters" aria-expanded="false">
+          <i class="bi bi-gear"></i> Filtros avanzados
+        </button>
+      </div>
+      <div class="collapse" id="advancedFilters">
+        <hr class="my-2">
+        <div class="row g-2">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">Descripci&oacute;n</label>
+            {{ filter_form.description }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">Rango Precio</label>
+            <div class="input-group input-group-sm">{{ filter_form.price_min }}{{ filter_form.price_max }}</div>
+            {% for e in filter_form.price_max.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">Rango Stock</label>
+            <div class="input-group input-group-sm">{{ filter_form.stock_min }}{{ filter_form.stock_max }}</div>
+            {% for e in filter_form.stock_max.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">Creado (rango)</label>
+            <div class="input-group input-group-sm">{{ filter_form.created_at_min }}{{ filter_form.created_at_max }}</div>
+            {% for e in filter_form.created_at_max.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">Modificado (rango)</label>
+            <div class="input-group input-group-sm">{{ filter_form.updated_at_min }}{{ filter_form.updated_at_max }}</div>
+            {% for e in filter_form.updated_at_max.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+<div class="table-responsive">
+<table class="table table-hover align-middle mb-0" id="product-table">
+  <thead style="background:#1E293B;color:#fff;">
+    <tr>
+      <th>Imagen</th>
+      <th>Nombre</th>
+      <th>Descripci&oacute;n</th>
+      <th>Marca</th>
+      <th>Grupo</th>
+      <th>Precio</th>
+      <th>Stock</th>
+      <th>Balance</th>
+      <th>Proveedores</th>
+      <th>Estado</th>
+      <th>Creado</th>
+      <th>Modificado</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in items %}
+    <tr>
+      <td>
+        {% if item.image %}
+          <img src="{{ item.image.url }}" alt="{{ item.name }}" class="img-thumb">
+        {% else %}
+          <div class="img-placeholder">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="#888" viewBox="0 0 16 16">
+              <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
+              <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z"/>
+            </svg>
+          </div>
+        {% endif %}
+      </td>
+      <td><strong>{{ item.name }}</strong></td>
+      <td>{{ item.description|default:"-"|truncatechars:50 }}</td>
+      <td>{{ item.brand.name }}</td>
+      <td><span class="badge bg-secondary">{{ item.group.name }}</span></td>
+      <td class="fw-bold text-success">${{ item.unit_price }}</td>
+      <td>
+        <span class="badge {% if item.stock > 0 %}bg-primary{% else %}bg-danger{% endif %}">
+          {{ item.stock }}
+        </span>
+      </td>
+      <td class="fw-bold">${{ item.balance }}</td>
+      <td>
+        {% for s in item.suppliers.all %}
+          <span class="badge bg-info text-dark">{{ s.name }}</span>
+        {% empty %}
+          <span class="text-muted fst-italic small">Ninguno</span>
+        {% endfor %}
+      </td>
+      <td>
+        {% if item.is_active %}
+          <span class="badge bg-success">Activo</span>
+        {% else %}
+          <span class="badge bg-secondary">Inactivo</span>
+        {% endif %}
+      </td>
+      <td><small>{{ item.created_at|date:"d/m/Y H:i" }}</small></td>
+      <td><small>{{ item.updated_at|date:"d/m/Y H:i" }}</small></td>
+      <td>
+        <a href="{% url 'billing:product_detail' item.pk %}" class="btn btn-sm btn-teal-outline me-1" title="Ver detalle"><i class="bi bi-eye"></i></a>
+        <a href="{% url 'billing:product_update' item.pk %}" class="btn btn-sm btn-teal-outline me-1" title="Editar"><i class="bi bi-pencil"></i></a>
+        <a href="{% url 'billing:product_delete' item.pk %}" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="bi bi-trash"></i></a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="13" class="text-center py-4 text-muted">No se encontraron productos.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+</div>
+
+{% if is_paginated %}
+<nav aria-label="Paginaci&oacute;n de productos">
+  <ul class="pagination justify-content-center">
+    {% if page_obj.has_previous %}
+    <li class="page-item"><a class="page-link" href="?page=1{% if querystring %}&{{ querystring }}{% endif %}">&laquo; Primera</a></li>
+    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">Anterior</a></li>
+    {% else %}
+    <li class="page-item disabled"><span class="page-link">&laquo; Primera</span></li>
+    <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+    {% endif %}
+    <li class="page-item active"><span class="page-link">P&aacute;g {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}
+    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">Siguiente</a></li>
+    <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if querystring %}&{{ querystring }}{% endif %}">&Uacute;ltima &raquo;</a></li>
+    {% else %}
+    <li class="page-item disabled"><span class="page-link">Siguiente</span></li>
+    <li class="page-item disabled"><span class="page-link">&Uacute;ltima &raquo;</span></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

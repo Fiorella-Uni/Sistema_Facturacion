@@ -1,0 +1,5 @@
+{% extends 'billing/_confirm_delete.html' %}
+{% block body_attrs %}data-section="invoices"{% endblock %}
+{% block title %}Eliminar Factura{% endblock %}
+{% block delete_title %}Eliminar Factura{% endblock %}
+{% block cancel_url %}{% url 'billing:invoice_list' %}{% endblock %}

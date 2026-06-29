@@ -1,0 +1,31 @@
+{% extends 'billing/base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card-dash p-0 overflow-hidden">
+      <div class="p-3 d-flex align-items-center gap-2" style="background:linear-gradient(135deg,var(--accent),var(--accent-light));color:#fff;">
+        <i class="bi bi-pencil-square"></i>
+        <h4 class="mb-0">{% block form_header %}Formulario{% endblock %}</h4>
+      </div>
+      <div class="p-4">
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          {% endfor %}
+          <hr>
+          <div class="d-flex gap-2 justify-content-end">
+            <a href="{% block cancel_url %}#{% endblock %}" class="btn btn-outline-secondary px-4">Cancelar</a>
+            <button type="submit" class="btn btn-teal px-4">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

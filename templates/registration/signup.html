@@ -1,0 +1,41 @@
+{% extends 'billing/base.html' %}
+{% load form_tags %}
+{% block title %}Registrarse{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block sidebar %}{% endblock %}
+{% block topbar %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center align-items-center min-vh-100">
+  <div class="col-md-6 col-lg-5">
+    <div class="card-dash p-0 overflow-hidden auth-card">
+      <div class="p-4 text-center" style="background:var(--accent);color:#fff;">
+        <div class="d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px;background:rgba(255,255,255,.2);border-radius:12px;font-size:1.5rem;font-weight:800;">IN</div>
+        <h4 class="mb-0 fw-bold">Crear Cuenta</h4>
+        <small class="opacity-75">Regístrate en InvoiceFlow</small>
+      </div>
+      <div class="card-body p-4">
+        {% if form.non_field_errors %}
+          {% for error in form.non_field_errors %}
+            <div class="alert alert-danger py-2 small">{{ error }}</div>
+          {% endfor %}
+        {% endif %}
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">{{ field.label }}</label>
+            {{ field|add_class:"form-control" }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-teal w-100 py-2 fw-semibold">Crear Cuenta</button>
+        </form>
+        <p class="mt-3 text-center mb-0 small">
+          ¿Ya tienes cuenta? <a href="{% url 'login' %}" class="fw-semibold">Inicia Sesión</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

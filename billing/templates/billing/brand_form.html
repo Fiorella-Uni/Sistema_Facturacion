@@ -1,0 +1,5 @@
+{% extends 'billing/_form.html' %}
+{% block body_attrs %}data-section="brands"{% endblock %}
+{% block title %}{{ title }}{% endblock %}
+{% block form_header %}{{ title }}{% endblock %}
+{% block cancel_url %}{% url 'billing:brand_list' %}{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'billing/base.html' %}
+{% block body_attrs %}data-section="purchases"{% endblock %}
+{% block title %}Compras{% endblock %}
+{% block content %}
+<div class="card-dash overflow-hidden">
+  <div class="p-3 d-flex justify-content-between align-items-center flex-wrap gap-2" style="border-left:4px solid var(--accent);">
+    <div>
+      <h4 class="mb-0" style="color:var(--accent);">Compras</h4>
+      <small class="text-muted">{{ items|length }} registro(s)</small>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      {% include 'billing/_export_buttons.html' %}
+      <a href="{% url 'billing:purchase_create' %}" class="btn btn-teal">+ Nueva</a>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead style="background:#1E293B;color:#fff;">
+        <tr>
+          <th>#</th>
+          <th>Proveedor</th>
+          <th>Fecha</th>
+          <th class="text-end">Subtotal</th>
+          <th class="text-end">Total</th>
+          <th>Activo</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td class="fw-semibold">{{ item.id }}</td>
+          <td>{{ item.supplier }}</td>
+          <td>{{ item.purchase_date|date:"d/m/Y H:i" }}</td>
+          <td class="text-end">${{ item.subtotal }}</td>
+          <td class="text-end fw-bold" style="color:var(--accent);">${{ item.total }}</td>
+          <td>
+            {% if item.is_active %}
+              <span class="badge bg-success">Activa</span>
+            {% else %}
+              <span class="badge bg-secondary">Inactiva</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{% url 'billing:purchase_detail' item.pk %}" class="btn btn-sm btn-teal-outline me-1" title="Ver"><i class="bi bi-eye"></i></a>
+            <a href="{% url 'billing:purchase_delete' item.pk %}" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center py-4 text-muted">No hay compras registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

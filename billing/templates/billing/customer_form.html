@@ -1,0 +1,5 @@
+{% extends 'billing/_form.html' %}
+{% block body_attrs %}data-section="customers"{% endblock %}
+{% block title %}{% if object %}Editar Cliente{% else %}Nuevo Cliente{% endif %}{% endblock %}
+{% block form_header %}{% if object %}Editar Cliente{% else %}Nuevo Cliente{% endif %}{% endblock %}
+{% block cancel_url %}{% url 'billing:customer_list' %}{% endblock %}

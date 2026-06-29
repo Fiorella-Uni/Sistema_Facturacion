@@ -1,0 +1,10 @@
+<div class="btn-group btn-group-sm" role="group" aria-label="Exportar">
+  <a href="?export=pdf{% if querystring %}&{{ querystring }}{% endif %}"
+     class="btn btn-teal-outline export-link px-2" id="btn-export-pdf" title="Exportar PDF">
+    <i class="bi bi-filetype-pdf"></i>
+  </a>
+  <a href="?export=excel{% if querystring %}&{{ querystring }}{% endif %}"
+     class="btn btn-teal-outline export-link px-2" id="btn-export-excel" title="Exportar Excel">
+    <i class="bi bi-file-earmark-spreadsheet"></i>
+  </a>
+</div>

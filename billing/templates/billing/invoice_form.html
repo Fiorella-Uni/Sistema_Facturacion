@@ -1,0 +1,119 @@
+{% extends 'billing/base.html' %}
+{% block body_attrs %}data-section="invoices"{% endblock %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card-dash p-0 overflow-hidden">
+      <div class="p-3 d-flex align-items-center gap-2" style="border-left:4px solid var(--accent);">
+        <i class="bi bi-receipt-cutoff" style="color:var(--accent);"></i>
+        <h4 class="mb-0" style="color:var(--accent);">{{ title }}</h4>
+      </div>
+      <div class="p-4">
+        <form method="post" id="invoiceForm">
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          {% endfor %}
+
+          <h5 class="fw-bold mt-4 mb-3 d-flex align-items-center gap-2" style="color:var(--text-primary);">
+            <i class="bi bi-list-ul"></i> Detalle de Factura
+          </h5>
+          {{ formset.management_form }}
+          {% for error in formset.non_form_errors %}
+          <div class="alert alert-danger py-2 small">{{ error }}</div>
+          {% endfor %}
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle mb-2" id="detail-table">
+              <thead style="background:#1E293B;color:#fff;">
+                <tr>
+                  <th style="min-width:200px;">Producto</th>
+                  <th class="text-center" style="width:110px;">Cantidad</th>
+                  <th class="text-end" style="width:130px;">Precio Unit.</th>
+                  <th class="text-center" style="width:70px;">Eliminar</th>
+                </tr>
+              </thead>
+              <tbody id="detail-tbody">
+                {% for detail_form in formset %}
+                <tr class="detail-row">
+                  <td>{{ detail_form.id }}{{ detail_form.product }}</td>
+                  <td class="text-center">{{ detail_form.quantity }}</td>
+                  <td class="text-end">{{ detail_form.unit_price }}</td>
+                  <td class="text-center">{{ detail_form.DELETE }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <button type="button" class="btn btn-sm btn-teal-outline mb-3" id="add-row-btn">
+            <i class="bi bi-plus-circle"></i> Agregar producto
+          </button>
+
+          <hr>
+          <div class="d-flex gap-2 justify-content-end">
+            <a href="{% url 'billing:invoice_list' %}" class="btn btn-outline-secondary px-4">Cancelar</a>
+            <button type="submit" class="btn btn-teal px-4"><i class="bi bi-check-lg"></i> Crear Factura</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const tbody = document.getElementById('detail-tbody');
+  const addBtn = document.getElementById('add-row-btn');
+  const totalForms = document.querySelector('input[name="details-TOTAL_FORMS"]');
+  const emptyRow = tbody.querySelector('.detail-row');
+  if (!emptyRow || !addBtn || !totalForms) return;
+
+  addBtn.addEventListener('click', function() {
+    const count = parseInt(totalForms.value, 10);
+    const proto = emptyRow.cloneNode(true);
+
+    // Actualizar índices en name/id/for de todos los elementos del row
+    proto.querySelectorAll('input, select, textarea, label').forEach(function(el) {
+      ['name', 'id', 'for'].forEach(function(attr) {
+        if (el.hasAttribute(attr)) {
+          el.setAttribute(attr, el.getAttribute(attr).replace(/-\d+-/g, '-' + count + '-'));
+        }
+      });
+    });
+
+    // Resetear valores
+    proto.querySelectorAll('input[type="number"], input[type="text"], select').forEach(function(el) {
+      if (el.type !== 'hidden') el.value = '';
+    });
+    proto.querySelectorAll('input[type="checkbox"]').forEach(function(el) {
+      el.checked = false;
+    });
+
+    proto.querySelectorAll('.errorlist, .text-danger').forEach(function(el) { el.remove(); });
+
+    tbody.appendChild(proto);
+    totalForms.value = count + 1;
+
+    // Animación de entrada
+    proto.style.animation = 'fadeIn .3s ease-out';
+  });
+
+  // Botones de eliminar: marcar checkbox DELETE y ocultar la fila
+  tbody.addEventListener('change', function(e) {
+    if (e.target.type === 'checkbox' && e.target.name.includes('DELETE')) {
+      const row = e.target.closest('tr');
+      if (row) {
+        row.style.transition = 'all .3s';
+        row.style.opacity = e.target.checked ? '.3' : '1';
+        row.style.textDecoration = e.target.checked ? 'line-through' : 'none';
+      }
+    }
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,204 @@
+{% extends 'billing/base.html' %}
+{% block body_attrs %}data-section="products"{% endblock %}
+{% block title %}
+  {% if object %}Editar Producto{% else %}Nuevo Producto{% endif %}
+{% endblock %}
+
+{% block content %}
+<style>
+  .preview-box {
+    width: 100%; max-width: 280px; height: 260px;
+    margin: 0 auto; border-radius: 10px; overflow: hidden;
+    background: var(--card-bg); border: 1px dashed var(--border-light);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .preview-box img { width: 100%; height: 100%; object-fit: contain; }
+  .balance-box {
+    font-size: 1.8rem; font-weight: 700; color: #198754;
+    text-align: center; padding: 1.2rem;
+    background: #f0fdf4; border-radius: 10px; border: 1px dashed #86efac;
+  }
+  [data-theme="dark"] .balance-box {
+    background: #064e3b; border-color: #059669;
+  }
+</style>
+
+<div class="mb-4 d-flex justify-content-between align-items-center">
+  <h4 style="color:var(--text-primary);">
+    {% if object %}<i class="bi bi-pencil-square me-1"></i>Editar Producto: {{ object.name }}
+    {% else %}<i class="bi bi-plus-circle me-1"></i>Nuevo Producto{% endif %}
+  </h4>
+  <a href="{% url 'billing:product_list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Volver</a>
+</div>
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card-dash p-0 overflow-hidden">
+        <div class="p-3" style="background:linear-gradient(135deg,var(--accent),var(--accent-light));color:#fff;">
+          <h5 class="mb-0"><i class="bi bi-info-circle me-1"></i> Informaci&oacute;n General</h5>
+        </div>
+        <div class="p-4">
+          <div class="row g-3">
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">{{ form.name.label }}</label>
+              {{ form.name }}
+              {% if form.name.help_text %}<div class="form-text">{{ form.name.help_text }}</div>{% endif %}
+              {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">{{ form.brand.label }}</label>
+              {{ form.brand }}
+              {% if form.brand.help_text %}<div class="form-text">{{ form.brand.help_text }}</div>{% endif %}
+              {% if form.brand.errors %}<div class="text-danger small mt-1">{{ form.brand.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">{{ form.group.label }}</label>
+              {{ form.group }}
+              {% if form.group.help_text %}<div class="form-text">{{ form.group.help_text }}</div>{% endif %}
+              {% if form.group.errors %}<div class="text-danger small mt-1">{{ form.group.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">{{ form.unit_price.label }}</label>
+              {{ form.unit_price }}
+              {% if form.unit_price.help_text %}<div class="form-text">{{ form.unit_price.help_text }}</div>{% endif %}
+              {% if form.unit_price.errors %}<div class="text-danger small mt-1">{{ form.unit_price.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">{{ form.stock.label }}</label>
+              {{ form.stock }}
+              {% if form.stock.help_text %}<div class="form-text">{{ form.stock.help_text }}</div>{% endif %}
+              {% if form.stock.errors %}<div class="text-danger small mt-1">{{ form.stock.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">{{ form.suppliers.label }}</label>
+              {{ form.suppliers }}
+              {% if form.suppliers.help_text %}<div class="form-text">{{ form.suppliers.help_text }}</div>{% endif %}
+              {% if form.suppliers.errors %}<div class="text-danger small mt-1">{{ form.suppliers.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">{{ form.description.label }}</label>
+              {{ form.description }}
+              {% if form.description.help_text %}<div class="form-text">{{ form.description.help_text }}</div>{% endif %}
+              {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="col-12">
+              <div class="form-check">
+                {{ form.is_active }}
+                <label class="form-check-label fw-semibold" for="{{ form.is_active.id_for_label }}" style="font-size:.88rem;">
+                  {{ form.is_active.label }}
+                </label>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card-dash p-0 overflow-hidden mb-3">
+        <div class="p-3" style="background:linear-gradient(135deg,var(--accent),var(--accent-light));color:#fff;">
+          <h5 class="mb-0"><i class="bi bi-image me-1"></i> Imagen del Producto</h5>
+        </div>
+        <div class="p-4 text-center">
+          <div class="preview-box mb-3" id="previewBox">
+            {% if object and object.image %}
+              <img src="{{ object.image.url }}" alt="Preview" id="imgPreview">
+            {% else %}
+              <div id="imgPlaceholder" class="text-center text-muted">
+                <i class="bi bi-camera" style="font-size:2.5rem;"></i>
+                <p class="small mb-0 mt-1">Sin imagen</p>
+              </div>
+              <img src="" alt="Preview" id="imgPreview" style="display:none;">
+            {% endif %}
+          </div>
+          <label class="btn btn-teal-outline w-100 mb-2" for="{{ form.image.id_for_label }}" style="cursor:pointer;">
+            <i class="bi bi-upload"></i> Seleccionar imagen
+          </label>
+          <div class="d-none">{{ form.image }}</div>
+          {% if form.image.help_text %}<div class="form-text text-center">{{ form.image.help_text }}</div>{% endif %}
+          {% if form.image.errors %}<div class="text-danger small">{{ form.image.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="card-dash p-0 overflow-hidden">
+        <div class="p-3" style="background:linear-gradient(135deg,var(--accent),var(--accent-light));color:#fff;">
+          <h5 class="mb-0"><i class="bi bi-calculator me-1"></i> Balance Calculado</h5>
+        </div>
+        <div class="p-4 text-center">
+          <p class="text-muted small mb-2">Valor total en inventario (Precio &times; Stock)</p>
+          <div class="balance-box" id="balanceDisplay">$0.00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2 justify-content-end mt-4">
+    <a href="{% url 'billing:product_list' %}" class="btn btn-outline-secondary px-4"><i class="bi bi-x-lg"></i> Cancelar</a>
+    <button type="submit" class="btn btn-teal px-5 fw-bold">
+      {% if object %}<i class="bi bi-check-lg"></i> Guardar Cambios{% else %}<i class="bi bi-plus-lg"></i> Crear Producto{% endif %}
+    </button>
+  </div>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const fileInput = document.getElementById('{{ form.image.id_for_label }}');
+  const preview   = document.getElementById('imgPreview');
+  const placeholder = document.getElementById('imgPlaceholder');
+  if (fileInput) {
+    fileInput.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          preview.src = ev.target.result;
+          preview.style.display = 'block';
+          if (placeholder) placeholder.style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+  }
+
+  const price = document.getElementById('{{ form.unit_price.id_for_label }}');
+  const stock = document.getElementById('{{ form.stock.id_for_label }}');
+  const display = document.getElementById('balanceDisplay');
+
+  function calc() {
+    const p = parseFloat(price?.value) || 0;
+    const s = parseInt(stock?.value, 10) || 0;
+    const b = p * s;
+    display.textContent = '$' + b.toFixed(2);
+    if (b > 0) {
+      display.className = 'balance-box';
+    } else {
+      display.style.color = '';
+      display.style.borderColor = '';
+      display.style.background = '';
+    }
+  }
+
+  if (price && stock) {
+    price.addEventListener('input', calc);
+    stock.addEventListener('input', calc);
+    calc();
+  }
+});
+</script>
+{% endblock %}

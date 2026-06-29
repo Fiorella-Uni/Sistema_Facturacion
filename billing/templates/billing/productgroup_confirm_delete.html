@@ -1,0 +1,5 @@
+{% extends 'billing/_confirm_delete.html' %}
+{% block body_attrs %}data-section="productgroups"{% endblock %}
+{% block title %}Eliminar Grupo{% endblock %}
+{% block delete_title %}Eliminar Grupo{% endblock %}
+{% block cancel_url %}{% url 'billing:productgroup_list' %}{% endblock %}

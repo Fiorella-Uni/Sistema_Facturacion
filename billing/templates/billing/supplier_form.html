@@ -1,0 +1,5 @@
+{% extends 'billing/_form.html' %}
+{% block body_attrs %}data-section="suppliers"{% endblock %}
+{% block title %}{% if object %}Editar Proveedor{% else %}Nuevo Proveedor{% endif %}{% endblock %}
+{% block form_header %}{% if object %}Editar Proveedor{% else %}Nuevo Proveedor{% endif %}{% endblock %}
+{% block cancel_url %}{% url 'billing:supplier_list' %}{% endblock %}
